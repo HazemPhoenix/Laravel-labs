@@ -20,11 +20,17 @@
 
         <div class="mb-4">
             <label for="author" class="block text-sm font-medium text-gray-700">Author</label>
-            <input type="text" id="author" name="author" required
+            <select id="author" name="author" required
                 class="mt-1 block w-full outline-0 border-gray-300 rounded-md shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-3">
+                @foreach ($authors as $author)
+                <option value="{{ $author->id }}">
+                    {{ $author->name }}
+                </option>
+                @endforeach
+            </select>
         </div>
 
-        <x-button type="submit" class="w-full">
+        <x-button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white ">
             Create Post
         </x-button>
 

@@ -3,31 +3,20 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Carbon\Carbon;
+use App\Models\Post;
+use App\Models\User;
 
 class PostController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public $posts = [
-        ['id' => 1, 'title' => 'Sample Post', 'content' => 'This is a sample post content.', 'author' => 'John Doe', 'created_at' => '2023-10-01'],
-        ['id' => 2, 'title' => 'Another Post', 'content' => 'This is another post content.', 'author' => 'Jane Smith', 'created_at' => '2023-10-02'],
-        ['id' => 3, 'title' => 'Third Post', 'content' => 'This is the content of the third post.', 'author' => 'Alice Johnson', 'created_at' => '2023-10-03'],
-        ['id' => 4, 'title' => 'Fourth Post', 'content' => 'This is the content of the fourth post.', 'author' => 'Bob Brown', 'created_at' => '2023-10-04'],
-        ['id' => 5, 'title' => 'Fifth Post', 'content' => 'This is the content of the fifth post.', 'author' => 'Charlie Davis', 'created_at' => '2023-10-05']
-    ];
-
-    public $authors = [
-        ['id' => 1, 'name' => 'John Doe'],
-        ['id' => 2, 'name' => 'Jane Smith'],
-        ['id' => 3, 'name' => 'Alice Johnson'],
-        ['id' => 4, 'name' => 'Bob Brown'],
-        ['id' => 5, 'name' => 'Charlie Davis']
-    ];
 
     public function index()
     {
-        return view('posts.index', ['posts' => $this->posts]);
+        $posts = Post::paginate(5);
+        return view('posts.index', ['posts' => $posts]);
     }
 
     /**
@@ -35,7 +24,8 @@ class PostController extends Controller
      */
     public function create()
     {
-        return view('posts.create');
+        $authors = User::all();
+        return view('posts.create', ['authors' => $authors]);
     }
 
     /**
@@ -47,10 +37,17 @@ class PostController extends Controller
         $request->validate([
             'title' => 'required|string|min:5|max:255',
             'content' => 'required|string|min:10|max:1000',
-            'author' => 'required|string|min:1|max:255',
+            'author' => 'required|integer|exists:users,id',
         ]);
 
-        return redirect()->route('posts.index');
+        Post::create([
+            'title' => $request->input('title'),
+            'content' => $request->input('content'),
+            'author' => $request->input('author'),
+        ]);
+
+
+        return redirect()->route('posts.index')->with('success', 'Post created successfully.');
     }
 
     /**
@@ -58,11 +55,14 @@ class PostController extends Controller
      */
     public function show(string $id)
     {
-        $post = array_filter($this->posts, function ($post) use ($id) {
-            return $post['id'] == $id;
-        });
+        $post = Post::find($id);
 
-        return view('posts.show', ['post' => reset($post)]);
+        if (!$post) {
+            return view('posts.notfound');
+        }
+
+        $author = $post->author()->first()->name;
+        return view('posts.show', ['post' => $post, 'author' => $author]);
     }
 
     /**
@@ -70,11 +70,14 @@ class PostController extends Controller
      */
     public function edit(string $id)
     {
-        $post = array_filter($this->posts, function ($post) use ($id) {
-            return $post['id'] == $id;
-        });
+        $post = Post::where('id', $id)->get()->first();
+        $authors = User::all();
 
-        return view('posts.edit', ['post' => reset($post), 'authors' => $this->authors]);
+        if (!$post) {
+            return view('posts.notfound');
+        }
+
+        return view('posts.edit', ['post' => $post, 'authors' => $authors]);
     }
 
     /**
@@ -82,10 +85,19 @@ class PostController extends Controller
      */
     public function update(Request $request, string $id)
     {
+        $post = Post::find($id); // Remove ->first() as find() already returns a single model
+
+        if (!$post) {
+            return view('posts.notfound');
+        }
+
         $request->validate([
             'title' => 'required|string|min:5|max:255',
-            'content' => 'required|string|min:10|max:1000'
+            'content' => 'required|string|min:10|max:1000',
+            'author' => 'integer|exists:users,id', // Validate author as user ID if provided
         ]);
+
+        $post->update($request->only(['title', 'content', 'author']));
 
         return redirect()->route('posts.index');
     }
@@ -95,6 +107,7 @@ class PostController extends Controller
      */
     public function destroy(string $id)
     {
-        //
+        Post::destroy($id);
+        return redirect()->route('posts.index')->with('success', 'Post deleted successfully.');
     }
 }

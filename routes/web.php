@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PostController;
 
@@ -14,4 +15,10 @@ use App\Http\Controllers\PostController;
 |
 */
 
+
+Route::get('/', function () {
+    return redirect()->route('posts.index');
+});
+
 Route::resource('posts', PostController::class);
+Route::resource('users', UserController::class);
