@@ -8,15 +8,24 @@
 
         <div class="mb-4">
             <label for="title" class="block text-sm font-medium text-gray-700">Title</label>
-            <input type="text" id="title" name="title" required
+            <input type="text" id="title" name="title" value="{{old('title')}}"
                 class="mt-1 block w-full outline-0 border-gray-300 rounded-md shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-3">
+
+            @error('title')
+            <div class="text-red-500 text-sm mt-1">{{ $message }}</div>
+            @enderror
         </div>
+
 
         <div class="mb-4">
             <label for="content" class="block text-sm font-medium text-gray-700">Content</label>
-            <textarea id="content" name="content" rows="4" required
-                class="mt-1 block w-full outline-0 border-gray-300 rounded-md shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-3"></textarea>
+            <textarea id="content" name="content" rows="4"
+                class="mt-1 block w-full outline-0 border-gray-300 rounded-md shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-3">{{old('content')}}</textarea>
+            @error('content')
+            <div class="text-red-500 text-sm mt-1">{{ $message }}</div>
+            @enderror
         </div>
+
 
         <div class="mb-4">
             <label for="author" class="block text-sm font-medium text-gray-700">Author</label>

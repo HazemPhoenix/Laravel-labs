@@ -9,6 +9,9 @@
                 Title
             </th>
             <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                Slug
+            </th>
+            <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
                 Content
             </th>
             <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -31,14 +34,15 @@
         @foreach ($posts as $post)
         <tr>
             <td class="text-center p-3">{{ $post->title }}</td>
+            <td class="text-center p-3">{{ $post->slug }}</td>
             <td class="text-center p-3">{{ $post->content }}</td>
             <td class="text-center p-3">{{ $post->author()->first()->name }}</td>
             <td class="text-center p-3">{{ $post->created_at }}</td>
             <td>
-                <div class="flex justify-center space-x-2">
-                    <a href="{{ route('posts.show', $post->id) }}"
+                <div class="flex justify-center space-x-2 mx-3">
+                    <a href="{{ route('posts.show', $post) }}"
                         class="text-blue-600 transition border-1 rounded-lg px-2 py-1 hover:bg-blue-500 hover:text-white hover:border-blue-600">View</a>
-                    <a href="{{ route('posts.edit', $post->id) }}"
+                    <a href="{{ route('posts.edit', $post) }}"
                         class="text-yellow-600 transition border-1 rounded-lg px-2 py-1 hover:bg-yellow-500 hover:text-white hover:border-yellow-600">Edit</a>
                     <form action="{{ route('posts.destroy', $post->id) }}" method="POST" class="inline">
                         @csrf
