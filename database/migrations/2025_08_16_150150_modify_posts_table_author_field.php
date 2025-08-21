@@ -12,14 +12,12 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('posts', function (Blueprint $table) {
-            // Drop the existing author column first
             $table->dropColumn('author');
         });
 
         Schema::table('posts', function (Blueprint $table) {
-            // Add the new author column as foreign key
             $table->unsignedBigInteger('author')->after('content');
-            $table->foreign('author')->references('id')->on('users');
+            $table->foreign('author')->references('id')->on('users')->onDelete('cascade');
         });
     }
 

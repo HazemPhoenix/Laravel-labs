@@ -7,6 +7,8 @@ use App\Models\User;
 use App\Http\Requests\PostStoreRequest;
 use App\Http\Requests\PostUpdateRequest;
 use \App\Jobs\PruneOldPostsJob;
+use Illuminate\Support\Facades\Storage;
+
 
 class PostController extends Controller
 {
@@ -34,13 +36,19 @@ class PostController extends Controller
      */
     public function store(PostStoreRequest $request)
     {
+        $post = new Post();
+        $post->title = $request->input('title');
+        $post->content = $request->input('content');
+        $post->author = $request->input('author');
 
-        Post::create([
-            'title' => $request->input('title'),
-            'content' => $request->input('content'),
-            'author' => $request->input('author'),
-        ]);
+        if ($request->hasFile('image')) {
+            $imagePath = $request->file('image')->store('images', 'public');
+            $post->image_url = $imagePath;
+        } else {
+            $post->image_url = null;
+        }
 
+        $post->save();
 
         return redirect()->route('posts.index')->with('success', 'Post created successfully.');
     }
@@ -77,12 +85,32 @@ class PostController extends Controller
     public function update(PostUpdateRequest $request, string $id)
     {
         $post = Post::find($id);
-
         if (!$post) {
             return view('posts.notfound');
         }
 
+        if ($request->input('remove_image') == '1') {
+            if ($post->image_url) {
+                Storage::disk('public')->delete($post->image_url);
+                $post->image_url = null;
+            }
+        }
+
+        if ($request->hasFile('image')) {
+            if ($post->image_url) {
+                Storage::disk('public')->delete($post->image_url);
+            }
+            $imagePath = $request->file('image')->store('images', 'public');
+            $post->image_url = $imagePath;
+        }
+
         $post->update($request->only(['title', 'content', 'author']));
+        if (isset($imagePath)) {
+            $post->image_url = $imagePath;
+            $post->save();
+        } elseif ($request->input('remove_image') == '1') {
+            $post->save();
+        }
 
         return redirect()->route('posts.index');
     }
@@ -117,6 +145,9 @@ class PostController extends Controller
         $post = Post::withTrashed()->find($id);
         if ($post) {
             $post->forceDelete();
+            if ($post->image_url) {
+                Storage::disk('public')->delete($post->image_url);
+            }
             return redirect()->route('posts.trashed')->with('success', 'Post permanently deleted.');
         }
         return redirect()->route('posts.trashed')->with('error', 'Post not found.');

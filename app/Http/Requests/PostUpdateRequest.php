@@ -25,6 +25,7 @@ class PostUpdateRequest extends FormRequest
             'title' => ['required', 'string', 'unique:posts,title,' . $this->route('post'), 'min:3', 'max:255'],
             'content' => ['required', 'string', 'min:10', 'max:1000'],
             'author' => ['integer', 'exists:users,id'],
+            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,svg', 'max:2048'],
         ];
     }
 
@@ -39,6 +40,8 @@ class PostUpdateRequest extends FormRequest
             'content.min' => 'The content must be at least 10 characters.',
             'content.max' => 'The content may not be greater than 1000 characters.',
             'author.exists' => 'The selected author does not exist.',
+            'image.mimes' => 'The image must be a file of type: jpeg, png, jpg, gif, svg.',
+            'image.max' => 'The image may not be greater than 2MB.',
         ];
     }
 }

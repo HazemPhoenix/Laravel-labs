@@ -13,7 +13,7 @@ use Carbon\Carbon;
 class Post extends Model
 {
     use HasFactory, SoftDeletes, Sluggable;
-    protected $fillable = ['title', 'content', 'author'];
+    protected $fillable = ['title', 'content', 'author', 'image_url'];
 
     /**
      * Get the route key for the model.
@@ -46,6 +46,13 @@ class Post extends Model
     {
         return new Attribute(
             get: fn($value) => Carbon::parse($value)->format('d-m-Y H:i A')
+        );
+    }
+
+    public function imageUrl(): Attribute
+    {
+        return new Attribute(
+            get: fn($value) => $value ? asset('storage/' . $value) : null
         );
     }
 }
