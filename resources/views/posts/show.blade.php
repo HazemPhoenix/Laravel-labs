@@ -13,7 +13,7 @@
 
         @if($post->image_url)
         <div class="mb-4">
-            <img src="{{ asset('storage/' . $post->image_url) }}" alt="Post Image" class="w-full h-64 object-cover rounded-lg">
+            <img src="{{$post->image_url}}" alt="Post Image" class="w-full h-64 object-cover rounded-lg">
         </div>
         @else
         <div class="mb-4">

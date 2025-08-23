@@ -47,7 +47,7 @@
                 <label for="image" class="block text-sm font-medium text-gray-700">Image</label>
 
                 <div id="imageContainer" class="{{ $post->image_url ? '' : 'hidden' }}">
-                    <img id="currentImage" src="{{ $post->image_url ? asset('storage/' . $post->image_url) : '' }}" alt="Post Image" class="w-full h-64 object-cover rounded-lg border-2 border-gray-300 mb-2">
+                    <img id="currentImage" src="{{ $post->image_url ? $post->image_url: '' }}" alt="Post Image" class="w-full h-64 object-cover rounded-lg border-2 border-gray-300 mb-2">
                     @if($post->image_url)
                     <p class="text-sm text-gray-600 mb-2">Current image</p>
                     @endif

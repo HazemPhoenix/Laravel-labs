@@ -6,7 +6,7 @@ use App\Models\Post;
 use App\Models\User;
 use App\Http\Requests\PostStoreRequest;
 use App\Http\Requests\PostUpdateRequest;
-use \App\Jobs\PruneOldPostsJob;
+// use \App\Jobs\PruneOldPostsJob;
 use Illuminate\Support\Facades\Storage;
 
 
@@ -44,6 +44,7 @@ class PostController extends Controller
         if ($request->hasFile('image')) {
             $imagePath = $request->file('image')->store('images', 'public');
             $post->image_url = $imagePath;
+            $post->original_image_name = $request->file('image')->getClientOriginalName();
         } else {
             $post->image_url = null;
         }
@@ -90,17 +91,19 @@ class PostController extends Controller
         }
 
         if ($request->input('remove_image') == '1') {
-            if ($post->image_url) {
-                Storage::disk('public')->delete($post->image_url);
+            if ($post->getAttributes()['image_url']) {
+
+                Storage::disk('public')->delete($post->getAttributes()['image_url']);
                 $post->image_url = null;
             }
         }
 
         if ($request->hasFile('image')) {
-            if ($post->image_url) {
-                Storage::disk('public')->delete($post->image_url);
+            if ($post->getAttributes()['image_url']) {
+                Storage::disk('public')->delete($post->getAttributes()['image_url']);
             }
             $imagePath = $request->file('image')->store('images', 'public');
+            $post->original_image_name = $request->file('image')->getClientOriginalName();
             $post->image_url = $imagePath;
         }
 
@@ -120,6 +123,10 @@ class PostController extends Controller
      */
     public function destroy(string $id)
     {
+        $post = Post::find($id);
+        if ($post && $post->image_url) {
+            Storage::disk('public')->delete($post->image_url);
+        }
         Post::destroy($id);
         return redirect()->route('posts.index')->with('success', 'Post deleted successfully.');
     }
@@ -144,18 +151,18 @@ class PostController extends Controller
     {
         $post = Post::withTrashed()->find($id);
         if ($post) {
-            $post->forceDelete();
-            if ($post->image_url) {
-                Storage::disk('public')->delete($post->image_url);
+            if ($post->getAttributes()['image_url']) {
+                Storage::disk('public')->delete($post->getAttributes()['image_url']);
             }
+            $post->forceDelete();
             return redirect()->route('posts.trashed')->with('success', 'Post permanently deleted.');
         }
         return redirect()->route('posts.trashed')->with('error', 'Post not found.');
     }
 
-    public function pruneOldPosts()
-    {
-        PruneOldPostsJob::dispatch();
-        return redirect()->route('posts.index')->with('success', 'Pruning old posts...');
-    }
+    // public function pruneOldPosts()
+    // {
+    //     PruneOldPostsJob::dispatch();
+    //     return redirect()->route('posts.index')->with('success', 'Pruning old posts...');
+    // }
 }

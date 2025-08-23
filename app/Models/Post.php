@@ -13,7 +13,7 @@ use Carbon\Carbon;
 class Post extends Model
 {
     use HasFactory, SoftDeletes, Sluggable;
-    protected $fillable = ['title', 'content', 'author', 'image_url'];
+    protected $fillable = ['title', 'content', 'author', 'image_url', 'original_image_name'];
 
     /**
      * Get the route key for the model.

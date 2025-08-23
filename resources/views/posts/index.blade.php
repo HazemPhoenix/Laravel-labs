@@ -27,6 +27,9 @@
                     Image
                 </th>
                 <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Image Title
+                </th>
+                <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Actions
                 </th>
             </tr>
@@ -46,7 +49,14 @@
                 <td class="text-center p-3">{{ $post->created_at }}</td>
                 <td>
                     @if($post->image_url)
-                    <img src="{{ asset('storage/' . $post->image_url) }}" alt="Post Image" class="w-16 h-16 object-cover">
+                    <img src="{{ $post->image_url }}" alt="Post Image" class="w-16 h-16 object-cover">
+                    @else
+                    <span class="text-gray-500">No Image</span>
+                    @endif
+                </td>
+                <td>
+                    @if($post->image_url)
+                    {{ $post->original_image_name }}
                     @else
                     <span class="text-gray-500">No Image</span>
                     @endif

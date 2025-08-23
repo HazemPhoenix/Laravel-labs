@@ -7,26 +7,33 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
-use App\Models\Post;
+use Illuminate\Support\Facades\Mail;
+use App\Models\User;
+use App\Mail\RegisterationComplete;
 
-class PruneOldPostsJob implements ShouldQueue
+class SendRegistrationEmail implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+
+    public $userId;
 
     /**
      * Create a new job instance.
      */
-    public function __construct() {}
+    public function __construct($userId)
+    {
+        $this->userId = $userId;
+    }
 
     /**
      * Execute the job.
      */
     public function handle(): void
     {
-        $posts = Post::where('created_at', '<', now()->subYears(2))->get();
+        $user = User::find($this->userId);
 
-        $posts->each(function ($post) {
-            $post->delete();
-        });
+        if ($user) {
+            Mail::to($user->email)->send(new RegisterationComplete($user));
+        }
     }
 }
